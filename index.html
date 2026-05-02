@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABYSS CLAN | CS2</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0c;
+            --primary-glow: #bc13fe;
+            --secondary-glow: #ff00bd;
+            --text-main: #ffffff;
+            --card-bg: rgba(20, 20, 25, 0.8);
+            --gold: #ffd700;
+            --silver: #c0c0c0;
+            --bronze: #cd7f32;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1a0b2e 0%, #050505 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            background: rgba(10, 10, 12, 0.9);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(188, 19, 254, 0.3);
+        }
+
+        nav button {
+            background: transparent;
+            border: 1px solid var(--primary-glow);
+            color: white;
+            padding: 8px 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        nav button:hover, nav button.active {
+            background: var(--primary-glow);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        #home {
+            text-align: center;
+            padding: 100px 20px;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            background: linear-gradient(to bottom, #fff, var(--primary-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(188, 19, 254, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: #aaa;
+            max-width: 600px;
+            margin: 0 auto 40px;
+            line-height: 1.6;
+        }
+
+        .btn-main {
+            padding: 15px 40px;
+            background: transparent;
+            border: 2px solid var(--primary-glow);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.4s;
+            box-shadow: 0 0 10px rgba(188, 19, 254, 0.2);
+        }
+
+        .btn-main:hover {
+            background: var(--primary-glow);
+            box-shadow: 0 0 30px var(--primary-glow);
+            transform: scale(1.05);
+        }
+
+        /* XP Panel / Admin */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(188, 19, 254, 0.2);
+            padding: 30px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+
+        .login-overlay {
+            text-align: center;
+            padding: 50px;
+        }
+
+        input {
+            background: #111;
+            border: 1px solid #333;
+            color: white;
+            padding: 12px;
+            margin: 10px 0;
+            width: 100%;
+            max-width: 300px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary-glow);
+        }
+
+        /* Leaderboard */
+        .leaderboard-list {
+            list-style: none;
+        }
+
+        .player-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.03);
+            margin-bottom: 10px;
+            border-left: 4px solid transparent;
+            transition: 0.3s;
+        }
+
+        .player-row:hover {
+            background: rgba(255, 255, 255, 0.07);
+            transform: translateX(5px);
+        }
+
+        .rank-1 { border-left-color: var(--gold); box-shadow: inset 50px 0 50px -50px var(--gold); }
+        .rank-2 { border-left-color: var(--silver); }
+        .rank-3 { border-left-color: var(--bronze); }
+
+        .rank-1 .xp-val { color: var(--gold); text-shadow: 0 0 10px var(--gold); }
+        
+        /* Admin Management */
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .manage-card {
+            background: #15151a;
+            padding: 20px;
+            border: 1px solid #222;
+        }
+
+        .xp-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .quick-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin: 10px 0;
+        }
+
+        .q-btn {
+            background: #222;
+            border: 1px solid #444;
+            color: #ccc;
+            padding: 4px 8px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .q-btn:hover { background: #333; color: white; }
+
+        /* Rules & Principles */
+        .rules-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .rules-box {
+            padding: 20px;
+            border-radius: 5px;
+        }
+
+        .plus-points { background: rgba(0, 255, 100, 0.05); border: 1px solid rgba(0, 255, 100, 0.2); }
+        .minus-points { background: rgba(255, 50, 50, 0.05); border: 1px solid rgba(255, 50, 50, 0.2); }
+
+        /* News */
+        .news-item {
+            border-bottom: 1px solid #222;
+            padding: 20px 0;
+        }
+
+        .news-date { font-size: 12px; color: var(--primary-glow); }
+
+        @media (max-width: 768px) {
+            .rules-grid { grid-template-columns: 1fr; }
+            nav { overflow-x: auto; justify-content: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <button onclick="showSection('home')" id="btn-home" class="active">Home</button>
+    <button onclick="showSection('leaderboard')" id="btn-leaderboard">Leaderboard</button>
+    <button onclick="showSection('admin')" id="btn-admin">XP Panel</button>
+    <button onclick="showSection('rules')" id="btn-rules">Rules</button>
+    <button onclick="showSection('news')" id="btn-news">News</button>
+</nav>
+
+<div class="container">
+
+    <!-- HOME -->
+    <section id="home" class="active">
+        <h1 class="hero-title">ABYSS CLAN</h1>
+        <p class="hero-subtitle">Харанхуйгаас хүч төрнө. ABYSS бол зүгээр нэг клан биш — энэ бол ноёрхол.</p>
+        <button class="btn-main" onclick="showSection('admin')">XP PANEL ОРОХ</button>
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section id="leaderboard">
+        <div class="card">
+            <h2 style="margin-bottom: 10px; color: var(--primary-glow);">RANKING</h2>
+            <p style="font-size: 14px; color: #888; margin-bottom: 20px;">
+                📅 05.02 - 06.02 | Шагнал: 🎁 Surprise
+            </p>
+            <div id="leaderboard-display" class="leaderboard-list"></div>
+        </div>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section id="admin">
+        <div id="login-zone" class="card login-overlay">
+            <h3>🔐 ADMIN ACCESS</h3>
+            <input type="password" id="admin-pass" placeholder="Password...">
+            <br>
+            <button class="btn-main" onclick="checkAuth()" style="padding: 10px 30px;">НЭВТРЭХ</button>
+        </div>
+
+        <div id="admin-zone" style="display: none;">
+            <div class="card">
+                <h3>+ ШИНЭ ТОГЛОГЧ НЭМЭХ</h3>
+                <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
+                    <input type="text" id="new-name" placeholder="Тоглогчийн нэр..." style="flex: 2;">
+                    <input type="number" id="new-xp" placeholder="XP (Default 100)" style="flex: 1;">
+                    <button class="btn-main" onclick="addPlayer()" style="padding: 0 20px;">НЭМЭХ</button>
+                </div>
+            </div>
+
+            <div class="admin-grid" id="admin-players-list"></div>
+        </div>
+    </section>
+
+    <!-- RULES -->
+    <section id="rules">
+        <div class="card">
+            <h2 style="color: var(--secondary-glow); margin-bottom: 20px;">🏅 ОНООНЫ ЗАРЧИМ</h2>
+            <div class="rules-grid">
+                <div class="rules-box plus-points">
+                    <h4 style="color: #00ff66; margin-bottom: 10px;">🔼 НЭМЭХ</h4>
+                    <p>Уулзалт: +10</p>
+                    <p>Хурал: +5</p>
+                    <p>Манлайлал: +4</p>
+                    <p>Reaction: +3</p>
+                </div>
+                <div class="rules-box minus-points">
+                    <h4 style="color: #ff3232; margin-bottom: 10px;">🔽 ХАСАХ</h4>
+                    <p>Уулзалт ирээгүй: -10</p>
+                    <p>Хурал суусангүй: -5</p>
+                    <p>Токсик: -20</p>
+                    <p>Идэвхгүй: -15</p>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <h2 style="margin-bottom: 15px;">ABYSS SERVER RULES 🔥</h2>
+            <p style="color: #ccc; line-height: 1.8;">
+                1. Бие биенээ хүндэтгэх.<br>
+                2. Тоглолтын үеэр токсик гаргахгүй байх.<br>
+                3. Клан доторх мэдээллийг гадагшлуулахгүй байх.<br>
+                4. Идэвхтэй байж, уулзалт хуралд оролцох.
+            </p>
+        </div>
+    </section>
+
+    <!-- NEWS -->
+    <section id="news">
+        <div class="card">
+            <h3>📰 CLAN NEWS</h3>
+            <div style="margin: 20px 0;">
+                <input type="text" id="news-title" placeholder="Гарчиг..." style="max-width: 100%;">
+                <textarea id="news-text" placeholder="Мэдээний агуулга..." style="width: 100%; background: #111; border: 1px solid #333; color: white; padding: 10px; margin-top: 10px; min-height: 100px;"></textarea>
+                <button class="btn-main" onclick="addNews()" style="margin-top: 10px; width: 100%;">МЭДЭЭ НИЙТЛЭХ</button>
+            </div>
+            <div id="news-list"></div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    // --- INITIAL DATA ---
+    const defaultPlayers = [
+        { name: "Shie", xp: 90 }, { name: "F", xp: 100 }, { name: "LEVINHO", xp: 90 },
+        { name: "SIEDAA", xp: 90 }, { name: "AYANO", xp: 90 }, { name: "RAIYZOO", xp: 90 },
+        { name: "LUKAS", xp: 90 }, { name: "QKORA", xp: 90 }, { name: "KYOMU", xp: 90 },
+        { name: "FERRARI", xp: 110 }, { name: "MIRA", xp: 90 }, { name: "DEVA", xp: 95 },
+        { name: "EINER", xp: 90 }, { name: "XEKKU", xp: 110 }, { name: "SOLACENE", xp: 90 },
+        { name: "ELITE", xp: 90 }, { name: "HINakk", xp: 110 }, { name: "FULLTIME", xp: 90 },
+        { name: "JEZO", xp: 110 }, { name: "ZOLDERS", xp: 90 }, { name: "SANCHIR", xp: 90 },
+        { name: "UREE", xp: 100 }, { name: "ZUDNII TUNGAA", xp: 95 }, { name: "AYANAE", xp: 90 },
+        { name: "MR MONESY", xp: 90 }, { name: "MIKASA", xp: 90 }, { name: "WYLIELZGN", xp: 90 },
+        { name: "MOMOSHIKI", xp: 90 }, { name: "WONDERCE", xp: 90 }, { name: "CHOBA", xp: 100 },
+        { name: "JIDU", xp: 90 }, { name: "KENYA", xp: 90 }, { name: "DESIRED", xp: 90 },
+        { name: "RRUUJI", xp: 90 }, { name: "SILENT", xp: 90 }, { name: "ESSITO", xp: 90 },
+        { name: "BLANK", xp: 90 }, { name: "ULAAN MAX", xp: 90 }, { name: "27", xp: 90 },
+        { name: "WARU YORAZ", xp: 90 }, { name: "ABYSS F", xp: 90 }, { name: "TENKUZ", xp: 90 },
+        { name: "SOMEBODY", xp: 90 }, { name: "DOWN", xp: 110 }, { name: "YESELINE", xp: 90 },
+        { name: "LEE", xp: 110 }, { name: "SYQOO", xp: 90 }, { name: "3XS", xp: 90 },
+        { name: "SPE", xp: 90 }, { name: "ZETAX", xp: 110 }, { name: "SEVQ", xp: 90 },
+        { name: "TEMVVJIN", xp: 90 }, { name: "WALTERWHITE", xp: 90 }, { name: "KOU", xp: 90 },
+        { name: "ONE", xp: 90 }, { name: "VVLEN", xp: 90 }, { name: "MUNKHUU", xp: 90 },
+        { name: "SEXY2K", xp: 90 }, { name: "-1", xp: 90 }, { name: "KA6", xp: 90 },
+        { name: "UUMBEK", xp: 90 }, { name: "KILLUA", xp: 90 }
+    ];
+
+    let players = JSON.parse(localStorage.getItem('abyss_players')) || defaultPlayers;
+    let news = JSON.parse(localStorage.getItem('abyss_news')) || [];
+
+    // --- NAVIGATION ---
+    function showSection(id) {
+        document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById('btn-' + id).classList.add('active');
+        
+        if(id === 'leaderboard') renderLeaderboard();
+        if(id === 'admin') renderAdmin();
+        if(id === 'news') renderNews();
+    }
+
+    // --- AUTH ---
+    function checkAuth() {
+        const pass = document.getElementById('admin-pass').value;
+        if(pass === '0502') {
+            document.getElementById('login-zone').style.display = 'none';
+            document.getElementById('admin-zone').style.display = 'block';
+            renderAdmin();
+        } else {
+            alert("Нууц үг буруу!");
+        }
+    }
+
+    // --- LOGIC ---
+    function save() {
+        localStorage.setItem('abyss_players', JSON.stringify(players));
+        localStorage.setItem('abyss_news', JSON.stringify(news));
+    }
+
+    function renderLeaderboard() {
+        const list = document.getElementById('leaderboard-display');
+        const sorted = [...players].sort((a, b) => b.xp - a.xp);
+        
+        list.innerHTML = sorted.map((p, i) => {
+            let rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+            let crown = i === 0 ? '👑 ' : '';
+            return `
+                <div class="player-row ${rankClass}">
+                    <span><strong>${i + 1}.</strong> ${crown}${p.name}</span>
+                    <span class="xp-val">${p.xp} XP</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderAdmin() {
+        const list = document.getElementById('admin-players-list');
+        list.innerHTML = players.map((p, index) => `
+            <div class="manage-card">
+                <h4>${p.name}</h4>
+                <p style="color: var(--primary-glow); font-weight: bold;">Current: ${p.xp} XP</p>
+                <div class="xp-controls">
+                    <input type="number" id="xp-input-${index}" placeholder="Value (-100 to 100)">
+                    <button class="q-btn" onclick="updateXP(${index})" style="background: var(--primary-glow); color:white;">Save</button>
+                </div>
+                <div class="quick-btns">
+                    ${[-10, -5, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => 
+                        `<button class="q-btn" onclick="quickXP(${index}, ${v})">${v > 0 ? '+' + v : v}</button>`
+                    ).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function updateXP(index) {
+        const input = document.getElementById(`xp-input-${index}`);
+        const val = parseInt(input.value);
+        if(val >= -100 && val <= 100) {
+            players[index].xp += val;
+            input.value = '';
+            save();
+            renderAdmin();
+        } else {
+            alert("−100-аас +100 хооронд утга оруул!");
+        }
+    }
+
+    function quickXP(index, val) {
+        players[index].xp += val;
+        save();
+        renderAdmin();
+    }
+
+    function addPlayer() {
+        const name = document.getElementById('new-name').value.trim();
+        let xp = parseInt(document.getElementById('new-xp').value);
+        
+        if(!name) return alert("Нэр оруулна уу!");
+        if(players.some(p => p.name.toLowerCase() === name.toLowerCase())) return alert("Энэ тоглогч бүртгэлтэй байна!");
+        if(isNaN(xp)) xp = 100;
+
+        players.push({ name, xp });
+        save();
+        renderAdmin();
+        document.getElementById('new-name').value = '';
+        document.getElementById('new-xp').value = '';
+    }
+
+    // --- NEWS SYSTEM ---
+    function addNews() {
+        const title = document.getElementById('news-title').value;
+        const text = document.getElementById('news-text').value;
+        if(!title || !text) return alert("Бүрэн бөглөнө үү!");
+
+        news.unshift({ title, text, date: new Date().toLocaleString() });
+        save();
+        renderNews();
+        document.getElementById('news-title').value = '';
+        document.getElementById('news-text').value = '';
+    }
+
+    function renderNews() {
+        const list = document.getElementById('news-list');
+        list.innerHTML = news.map(n => `
+            <div class="news-item">
+                <div class="news-date">${n.date}</div>
+                <h4 style="margin: 5px 0; color: #fff;">${n.title}</h4>
+                <p style="color: #aaa; font-size: 14px;">${n.text}</p>
+            </div>
+        `).join('');
+    }
+
+    // Init
+    window.onload = () => {
+        if(!localStorage.getItem('abyss_players')) save();
+        renderLeaderboard();
+    };
+</script>
+
+</body>
+</html>
